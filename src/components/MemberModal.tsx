@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2, X } from 'lucide-react';
 import type { ClubMember } from '../types/member';
-import {
-  formatBirthday,
-  formatFullDob,
-  formatWeekday2027,
-  getTurningAge2027,
-} from '../utils/calendar';
+import { formatBirthday, formatWeekday2027 } from '../utils/calendar';
 import { CalendarMenu } from './CalendarMenu';
 import { GoalImageFrame } from './GoalImageFrame';
 
@@ -49,8 +44,6 @@ export function MemberModal({
 
   if (!member) return null;
 
-  const turningAge = getTurningAge2027(member.birthYear);
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#1D272E]/60 p-4 backdrop-blur-[2px] sm:p-6"
@@ -89,12 +82,6 @@ export function MemberModal({
             </span>
             <span aria-hidden="true">·</span>
             <span>{formatWeekday2027(member.birthMonth, member.birthDay)}</span>
-            {turningAge !== null && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">Turning {turningAge}</span>
-              </>
-            )}
             {member.role.trim() && (
               <>
                 <span aria-hidden="true">·</span>
@@ -109,12 +96,6 @@ export function MemberModal({
           >
             {member.name}
           </h2>
-
-          {member.birthYear && (
-            <p className="mt-2 text-sm text-[#526066] tabular-nums">
-              Date of birth: {formatFullDob(member.birthMonth, member.birthDay, member.birthYear)}
-            </p>
-          )}
 
           <div className="mt-6 border-t border-[#A9B2B1]/30 pt-5">
             {member.goalTitle.trim() ? (

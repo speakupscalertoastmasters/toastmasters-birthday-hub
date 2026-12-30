@@ -26,6 +26,7 @@ import { triggerBlobDownload } from './utils/download';
 const LEGACY_KEYS = [
   'speakup_scaler_tm_2027_members_v1',
   'speakup_scaler_tm_2027_members_v2',
+  'speakup_scaler_tm_2027_members_v3',
 ];
 
 function loadInitialMembers(): ClubMember[] {

@@ -27,7 +27,6 @@ const EMPTY_FORM: MemberFormValues = {
   name: '',
   birthMonth: 1,
   birthDay: 1,
-  birthYear: undefined,
   role: '',
   goalTitle: '',
   goalQuote: '',
@@ -100,7 +99,6 @@ export function MemberDrawer({
         name: editingMember.name,
         birthMonth: editingMember.birthMonth,
         birthDay: editingMember.birthDay,
-        birthYear: editingMember.birthYear,
         role: editingMember.role,
         goalTitle: editingMember.goalTitle,
         goalQuote: editingMember.goalQuote,
@@ -179,13 +177,6 @@ export function MemberDrawer({
       setErrorMsg(`Please enter a valid ${YEAR_TARGET} birthday date.`);
       return;
     }
-    if (
-      form.birthYear !== undefined &&
-      (!Number.isInteger(form.birthYear) || form.birthYear < 1900 || form.birthYear > YEAR_TARGET)
-    ) {
-      setErrorMsg(`Please enter a valid birth year between 1900 and ${YEAR_TARGET}.`);
-      return;
-    }
     if (!isSafeImageUrl(trimmedImage)) {
       setErrorMsg('Please enter a valid https:// image URL or upload an image file.');
       return;
@@ -196,7 +187,6 @@ export function MemberDrawer({
         name: trimmedName,
         birthMonth: form.birthMonth,
         birthDay: form.birthDay,
-        birthYear: form.birthYear,
         role: trimmedRole,
         goalTitle: trimmedGoal,
         goalQuote: trimmedQuote,
@@ -311,16 +301,16 @@ export function MemberDrawer({
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="birth-month" className="block text-xs font-semibold text-[#1D272E]">
-                Month
+                Birth Month
               </label>
               <select
                 id="birth-month"
                 value={form.birthMonth}
                 onChange={(e) => handleMonthChange(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-md border border-[#A9B2B1]/60 bg-white px-2.5 py-2.5 text-sm text-[#1D272E] focus:border-[#004165]"
+                className="mt-1.5 w-full rounded-md border border-[#A9B2B1]/60 bg-white px-3 py-2.5 text-sm text-[#1D272E] focus:border-[#004165]"
               >
                 {MONTH_NAMES.map((name, idx) => (
                   <option key={name} value={idx + 1}>
@@ -331,13 +321,13 @@ export function MemberDrawer({
             </div>
             <div>
               <label htmlFor="birth-day" className="block text-xs font-semibold text-[#1D272E]">
-                Day
+                Day ({YEAR_TARGET})
               </label>
               <select
                 id="birth-day"
                 value={form.birthDay}
                 onChange={(e) => setForm((prev) => ({ ...prev, birthDay: Number(e.target.value) }))}
-                className="mt-1.5 w-full rounded-md border border-[#A9B2B1]/60 bg-white px-2.5 py-2.5 text-sm text-[#1D272E] tabular-nums focus:border-[#004165]"
+                className="mt-1.5 w-full rounded-md border border-[#A9B2B1]/60 bg-white px-3 py-2.5 text-sm text-[#1D272E] tabular-nums focus:border-[#004165]"
               >
                 {dayOptions.map((day) => (
                   <option key={day} value={day}>
@@ -345,26 +335,6 @@ export function MemberDrawer({
                   </option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label htmlFor="birth-year" className="block text-xs font-semibold text-[#1D272E]">
-                Year (opt.)
-              </label>
-              <input
-                id="birth-year"
-                type="number"
-                min={1900}
-                max={YEAR_TARGET}
-                value={form.birthYear ?? ''}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    birthYear: e.target.value ? Number(e.target.value) : undefined,
-                  }))
-                }
-                placeholder="YYYY"
-                className="mt-1.5 w-full rounded-md border border-[#A9B2B1]/60 bg-white px-2.5 py-2.5 text-sm text-[#1D272E] tabular-nums placeholder:text-[#A9B2B1] focus:border-[#004165]"
-              />
             </div>
           </div>
 

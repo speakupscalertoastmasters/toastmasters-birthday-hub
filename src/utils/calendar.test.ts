@@ -166,15 +166,10 @@ test('validateAndNormalizeMembers accepts valid payloads and rejects malformed d
   ]);
   assert.equal(dobOnly.ok, true);
   if (dobOnly.ok) {
-    assert.equal(dobOnly.members[0].birthYear, 2008);
+    assert.equal('birthYear' in dobOnly.members[0], false);
     assert.equal(dobOnly.members[0].role, '');
     assert.equal(dobOnly.members[0].goalTitle, '');
   }
-
-  const badYear = validateAndNormalizeMembers([
-    { name: 'Sample Member', birthMonth: 1, birthDay: 12, birthYear: 1850 },
-  ]);
-  assert.equal(badYear.ok, false);
 
   assert.equal(isSafeImageUrl('javascript:alert(1)'), false);
   assert.equal(isSafeImageUrl('https://example.com/goal.jpg'), true);

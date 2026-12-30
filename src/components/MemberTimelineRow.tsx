@@ -1,5 +1,5 @@
 import type { ClubMember } from '../types/member';
-import { formatWeekday2027, getTurningAge2027, pad2 } from '../utils/calendar';
+import { formatWeekday2027, pad2 } from '../utils/calendar';
 import { CalendarMenu } from './CalendarMenu';
 import { GoalImageFrame } from './GoalImageFrame';
 
@@ -17,12 +17,7 @@ export function MemberTimelineRow({
   onActionFeedback,
 }: MemberTimelineRowProps) {
   const weekday = formatWeekday2027(member.birthMonth, member.birthDay).slice(0, 3);
-  const turningAge = getTurningAge2027(member.birthYear);
-  const secondaryText = member.goalTitle.trim()
-    ? member.goalTitle
-    : member.birthYear
-      ? `Born ${member.birthYear}${turningAge !== null ? ` · Turning ${turningAge}` : ''}`
-      : '';
+  const secondaryText = member.goalTitle.trim();
 
   return (
     <article className="group flex flex-col gap-4 border-b border-[#A9B2B1]/35 py-4 transition-colors last:border-b-0 sm:flex-row sm:items-center sm:justify-between">

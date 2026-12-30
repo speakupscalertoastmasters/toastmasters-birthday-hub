@@ -3,7 +3,6 @@ export interface ClubMember {
   name: string;
   birthMonth: number; // 1–12
   birthDay: number; // 1–31 (validated against 2027 calendar)
-  birthYear?: number; // Optional real birth year (e.g., 2007)
   role: string;
   goalTitle: string;
   goalQuote: string;

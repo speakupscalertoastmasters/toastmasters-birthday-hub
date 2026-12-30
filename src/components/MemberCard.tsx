@@ -1,5 +1,5 @@
 import type { ClubMember } from '../types/member';
-import { formatBirthday, getTurningAge2027 } from '../utils/calendar';
+import { formatBirthday } from '../utils/calendar';
 import { CalendarMenu } from './CalendarMenu';
 import { GoalImageFrame } from './GoalImageFrame';
 
@@ -19,12 +19,7 @@ export function MemberCard({
   onActionFeedback,
 }: MemberCardProps) {
   const isFeature = layout === 'feature';
-  const turningAge = getTurningAge2027(member.birthYear);
-  const secondaryLabel = member.role.trim()
-    ? member.role.trim()
-    : turningAge !== null
-      ? `Turning ${turningAge}`
-      : '';
+  const secondaryLabel = member.role.trim();
 
   return (
     <article
@@ -69,7 +64,7 @@ export function MemberCard({
                   <span aria-hidden="true" className="mx-1.5 text-[#A9B2B1]">
                     ·
                   </span>
-                  <span className="tabular-nums">{secondaryLabel}</span>
+                  <span>{secondaryLabel}</span>
                 </>
               )}
             </span>
@@ -94,16 +89,11 @@ export function MemberCard({
             </button>
           </h3>
 
-          {member.goalTitle.trim() ? (
+          {member.goalTitle.trim() && (
             <p className={`mt-2 font-medium text-[#004165] ${isFeature ? 'font-serif text-lg' : 'text-sm'}`}>
               {member.goalTitle}
             </p>
-          ) : member.birthYear ? (
-            <p className="mt-1.5 text-xs text-[#526066] tabular-nums">
-              Born {member.birthYear}
-              {member.role.trim() && turningAge !== null ? ` · Turning ${turningAge} in 2027` : ''}
-            </p>
-          ) : null}
+          )}
 
           {member.goalQuote.trim() && (
             <p

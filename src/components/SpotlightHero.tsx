@@ -2,10 +2,8 @@ import { ArrowUpRight, Download, Plus } from 'lucide-react';
 import type { ClubMember, UpcomingBirthdayInfo } from '../types/member';
 import {
   formatBirthday,
-  formatFullDob,
   formatWeekday2027,
   getCountdownLabel,
-  getTurningAge2027,
   YEAR_TARGET,
 } from '../utils/calendar';
 import { CalendarMenu } from './CalendarMenu';
@@ -32,8 +30,6 @@ export function SpotlightHero({
   onDownloadClubCalendar,
   onActionFeedback,
 }: SpotlightHeroProps) {
-  const turningAge = upcoming ? getTurningAge2027(upcoming.member.birthYear) : null;
-
   return (
     <section id="spotlight" className="mx-auto max-w-6xl px-4 pt-8 pb-8 sm:px-6 sm:pt-12 sm:pb-10 lg:px-8">
       <div className="mb-8 flex flex-col gap-4 border-b border-[#A9B2B1]/35 pb-7 sm:flex-row sm:items-end sm:justify-between">
@@ -98,14 +94,6 @@ export function SpotlightHero({
                   ·
                 </span>
                 <span>{formatWeekday2027(upcoming.member.birthMonth, upcoming.member.birthDay)}</span>
-                {turningAge !== null && (
-                  <>
-                    <span aria-hidden="true" className="text-[#A9B2B1]">
-                      ·
-                    </span>
-                    <span>Turning {turningAge}</span>
-                  </>
-                )}
                 {upcoming.member.role.trim() && (
                   <>
                     <span aria-hidden="true" className="text-[#A9B2B1]">
@@ -132,13 +120,9 @@ export function SpotlightHero({
                 ) : (
                   <div className="flex flex-wrap items-baseline justify-between gap-3">
                     <div>
-                      <p className="text-xs font-medium text-[#526066]">Date of Birth</p>
+                      <p className="text-xs font-medium text-[#526066]">Birthday</p>
                       <p className="mt-1 font-serif text-lg font-medium text-[#004165] tabular-nums">
-                        {formatFullDob(
-                          upcoming.member.birthMonth,
-                          upcoming.member.birthDay,
-                          upcoming.member.birthYear
-                        )}
+                        {formatBirthday(upcoming.member.birthMonth, upcoming.member.birthDay, false)}
                       </p>
                     </div>
                     <button
