@@ -1,0 +1,6 @@
+{
+  "name": "SpeakUp Scaler Toastmasters — 2027 Birthday & Goals Hub",
+  "description": "A refined digital yearbook celebrating SpeakUp Scaler Toastmasters members, their 2027 birthdays, and personal speaking goals with one-click calendar integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
