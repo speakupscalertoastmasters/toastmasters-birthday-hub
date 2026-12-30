@@ -14,16 +14,6 @@ export const CLUB_MEMBERS: ClubMember[] = [
     goalImageUrl: '',
   },
   {
-    id: 'azma-aafreen-01-16',
-    name: 'Azma Aafreen',
-    birthMonth: 1,
-    birthDay: 16,
-    role: '',
-    goalTitle: '',
-    goalQuote: '',
-    goalImageUrl: '',
-  },
-  {
     id: 'krishna-shukla-01-30',
     name: 'Krishna Shukla',
     birthMonth: 1,

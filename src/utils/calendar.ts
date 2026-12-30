@@ -2,7 +2,7 @@ import type { ClubMember, MonthGroup, UpcomingBirthdayInfo } from '../types/memb
 
 export const YEAR_TARGET = 2027;
 export const CLUB_NAME = 'SpeakUp Scaler Toastmasters';
-export const STORAGE_KEY = 'speakup_scaler_tm_2027_members_v4';
+export const STORAGE_KEY = 'speakup_scaler_tm_2027_members_v5';
 
 export const MONTH_NAMES = [
   'January',
