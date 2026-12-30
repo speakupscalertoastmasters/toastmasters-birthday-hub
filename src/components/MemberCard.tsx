@@ -1,5 +1,5 @@
 import type { ClubMember } from '../types/member';
-import { formatBirthday } from '../utils/calendar';
+import { formatBirthday, getTurningAge2027 } from '../utils/calendar';
 import { CalendarMenu } from './CalendarMenu';
 import { GoalImageFrame } from './GoalImageFrame';
 
@@ -19,6 +19,12 @@ export function MemberCard({
   onActionFeedback,
 }: MemberCardProps) {
   const isFeature = layout === 'feature';
+  const turningAge = getTurningAge2027(member.birthYear);
+  const secondaryLabel = member.role.trim()
+    ? member.role.trim()
+    : turningAge !== null
+      ? `Turning ${turningAge}`
+      : '';
 
   return (
     <article
@@ -38,12 +44,12 @@ export function MemberCard({
       >
         <GoalImageFrame
           src={member.goalImageUrl}
-          alt={`${member.name} — ${member.goalTitle}`}
+          alt={`${member.name}${member.goalTitle ? ` — ${member.goalTitle}` : ''}`}
           memberName={member.name}
           goalTitle={member.goalTitle}
           birthMonth={member.birthMonth}
           birthDay={member.birthDay}
-          className={isFeature ? 'aspect-[4/3] w-full md:h-full md:aspect-auto md:min-h-[260px]' : 'aspect-[4/3] w-full'}
+          className={isFeature ? 'aspect-[4/3] w-full md:h-full md:aspect-auto md:min-h-[240px]' : 'aspect-[4/3] w-full'}
         />
       </button>
 
@@ -58,10 +64,14 @@ export function MemberCard({
               <span className="font-semibold text-[#772432] tabular-nums">
                 {formatBirthday(member.birthMonth, member.birthDay, false)}
               </span>
-              <span aria-hidden="true" className="mx-1.5 text-[#A9B2B1]">
-                ·
-              </span>
-              <span>{member.role}</span>
+              {secondaryLabel && (
+                <>
+                  <span aria-hidden="true" className="mx-1.5 text-[#A9B2B1]">
+                    ·
+                  </span>
+                  <span className="tabular-nums">{secondaryLabel}</span>
+                </>
+              )}
             </span>
             {isNextUpcoming && (
               <span className="shrink-0 border-b border-[#F2DF74] text-[11px] font-semibold text-[#004165]">
@@ -84,11 +94,18 @@ export function MemberCard({
             </button>
           </h3>
 
-          <p className={`mt-2 font-medium text-[#004165] ${isFeature ? 'font-serif text-lg' : 'text-sm'}`}>
-            {member.goalTitle}
-          </p>
+          {member.goalTitle.trim() ? (
+            <p className={`mt-2 font-medium text-[#004165] ${isFeature ? 'font-serif text-lg' : 'text-sm'}`}>
+              {member.goalTitle}
+            </p>
+          ) : member.birthYear ? (
+            <p className="mt-1.5 text-xs text-[#526066] tabular-nums">
+              Born {member.birthYear}
+              {member.role.trim() && turningAge !== null ? ` · Turning ${turningAge} in 2027` : ''}
+            </p>
+          ) : null}
 
-          {member.goalQuote && (
+          {member.goalQuote.trim() && (
             <p
               className={`mt-2 leading-relaxed text-[#526066] ${
                 isFeature ? 'max-w-prose font-serif text-sm italic sm:text-base' : 'line-clamp-2 text-xs'
@@ -106,7 +123,7 @@ export function MemberCard({
               onClick={() => onSelect(member)}
               className="cursor-pointer text-xs font-semibold text-[#526066] underline decoration-[#A9B2B1]/70 underline-offset-4 transition-colors hover:text-[#004165] hover:decoration-[#004165] whitespace-nowrap shrink-0"
             >
-              View Goal
+              {member.goalTitle.trim() ? 'View Goal' : 'View Profile'}
             </button>
             <CalendarMenu
               member={member}

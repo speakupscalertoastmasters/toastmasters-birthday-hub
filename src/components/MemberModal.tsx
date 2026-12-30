@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2, X } from 'lucide-react';
 import type { ClubMember } from '../types/member';
-import { formatBirthday, formatWeekday2027 } from '../utils/calendar';
+import {
+  formatBirthday,
+  formatFullDob,
+  formatWeekday2027,
+  getTurningAge2027,
+} from '../utils/calendar';
 import { CalendarMenu } from './CalendarMenu';
 import { GoalImageFrame } from './GoalImageFrame';
 
@@ -44,6 +49,8 @@ export function MemberModal({
 
   if (!member) return null;
 
+  const turningAge = getTurningAge2027(member.birthYear);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#1D272E]/60 p-4 backdrop-blur-[2px] sm:p-6"
@@ -67,12 +74,12 @@ export function MemberModal({
 
         <GoalImageFrame
           src={member.goalImageUrl}
-          alt={`${member.name} — ${member.goalTitle}`}
+          alt={`${member.name}${member.goalTitle ? ` — ${member.goalTitle}` : ''}`}
           memberName={member.name}
           goalTitle={member.goalTitle}
           birthMonth={member.birthMonth}
           birthDay={member.birthDay}
-          className="aspect-[4/3] w-full sm:aspect-[16/10]"
+          className="aspect-[4/3] w-full sm:aspect-[16/9]"
         />
 
         <div className="p-6 sm:p-8">
@@ -82,8 +89,18 @@ export function MemberModal({
             </span>
             <span aria-hidden="true">·</span>
             <span>{formatWeekday2027(member.birthMonth, member.birthDay)}</span>
-            <span aria-hidden="true">·</span>
-            <span>{member.role}</span>
+            {turningAge !== null && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">Turning {turningAge}</span>
+              </>
+            )}
+            {member.role.trim() && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{member.role}</span>
+              </>
+            )}
           </div>
 
           <h2
@@ -93,15 +110,38 @@ export function MemberModal({
             {member.name}
           </h2>
 
-          <div className="mt-6 border-t border-[#A9B2B1]/30 pt-5">
-            <p className="text-xs font-medium text-[#526066]">2027 Goal Poster</p>
-            <p className="mt-1.5 font-serif text-xl font-medium text-[#004165] sm:text-2xl">
-              {member.goalTitle}
+          {member.birthYear && (
+            <p className="mt-2 text-sm text-[#526066] tabular-nums">
+              Date of birth: {formatFullDob(member.birthMonth, member.birthDay, member.birthYear)}
             </p>
-            {member.goalQuote && (
-              <blockquote className="mt-3 max-w-prose font-serif text-base leading-relaxed text-[#526066] italic">
-                “{member.goalQuote}”
-              </blockquote>
+          )}
+
+          <div className="mt-6 border-t border-[#A9B2B1]/30 pt-5">
+            {member.goalTitle.trim() ? (
+              <>
+                <p className="text-xs font-medium text-[#526066]">2027 Goal Poster</p>
+                <p className="mt-1.5 font-serif text-xl font-medium text-[#004165] sm:text-2xl">
+                  {member.goalTitle}
+                </p>
+                {member.goalQuote.trim() && (
+                  <blockquote className="mt-3 max-w-prose font-serif text-base leading-relaxed text-[#526066] italic">
+                    “{member.goalQuote}”
+                  </blockquote>
+                )}
+              </>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="font-serif text-base text-[#526066] italic">
+                  No role, 2027 goal, or custom goal image added yet.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onEdit(member)}
+                  className="cursor-pointer text-xs font-semibold text-[#004165] underline decoration-[#A9B2B1] underline-offset-4 transition-colors hover:text-[#772432] hover:decoration-[#772432] whitespace-nowrap shrink-0"
+                >
+                  Add details
+                </button>
+              </div>
             )}
           </div>
 

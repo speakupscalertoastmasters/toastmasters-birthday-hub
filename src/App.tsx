@@ -7,6 +7,7 @@ import { MemberModal } from './components/MemberModal';
 import { MemberTimelineRow } from './components/MemberTimelineRow';
 import { MonthNavBar } from './components/MonthNavBar';
 import { SpotlightHero } from './components/SpotlightHero';
+import { CLUB_MEMBERS } from './data/clubMembers';
 import type { ClubMember, MemberFormValues, ViewMode } from './types/member';
 import {
   CLUB_NAME,
@@ -22,19 +23,24 @@ import {
 } from './utils/calendar';
 import { triggerBlobDownload } from './utils/download';
 
-const LEGACY_SEED_STORAGE_KEY = 'speakup_scaler_tm_2027_members_v1';
+const LEGACY_KEYS = [
+  'speakup_scaler_tm_2027_members_v1',
+  'speakup_scaler_tm_2027_members_v2',
+];
 
 function loadInitialMembers(): ClubMember[] {
-  if (typeof window === 'undefined') return [];
+  if (typeof window === 'undefined') return CLUB_MEMBERS;
   try {
-    window.localStorage.removeItem(LEGACY_SEED_STORAGE_KEY);
+    for (const key of LEGACY_KEYS) {
+      window.localStorage.removeItem(key);
+    }
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) return CLUB_MEMBERS;
     const parsed: unknown = JSON.parse(raw);
     const validated = validateAndNormalizeMembers(parsed);
-    return validated.ok ? validated.members : [];
+    return validated.ok ? validated.members : CLUB_MEMBERS;
   } catch {
-    return [];
+    return CLUB_MEMBERS;
   }
 }
 
@@ -197,6 +203,7 @@ export default function App() {
           totalMembers={members.length}
           activeMonthCount={activeMonthCount}
           onSelectMember={(member) => setSelectedMemberId(member.id)}
+          onEditMember={handleOpenEditDrawer}
           onAddMember={() => handleOpenAddDrawer(1)}
           onDownloadClubCalendar={handleDownloadClubCalendar}
           onActionFeedback={showNotice}

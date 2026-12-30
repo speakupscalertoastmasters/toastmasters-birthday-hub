@@ -1,5 +1,5 @@
 import type { ClubMember } from '../types/member';
-import { formatWeekday2027, pad2 } from '../utils/calendar';
+import { formatWeekday2027, getTurningAge2027, pad2 } from '../utils/calendar';
 import { CalendarMenu } from './CalendarMenu';
 import { GoalImageFrame } from './GoalImageFrame';
 
@@ -17,6 +17,12 @@ export function MemberTimelineRow({
   onActionFeedback,
 }: MemberTimelineRowProps) {
   const weekday = formatWeekday2027(member.birthMonth, member.birthDay).slice(0, 3);
+  const turningAge = getTurningAge2027(member.birthYear);
+  const secondaryText = member.goalTitle.trim()
+    ? member.goalTitle
+    : member.birthYear
+      ? `Born ${member.birthYear}${turningAge !== null ? ` · Turning ${turningAge}` : ''}`
+      : '';
 
   return (
     <article className="group flex flex-col gap-4 border-b border-[#A9B2B1]/35 py-4 transition-colors last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
@@ -32,11 +38,11 @@ export function MemberTimelineRow({
           type="button"
           onClick={() => onSelect(member)}
           className="h-14 w-18 shrink-0 cursor-pointer overflow-hidden rounded-md border border-[#A9B2B1]/30"
-          aria-label={`Open ${member.name}'s goal details`}
+          aria-label={`Open ${member.name}'s profile`}
         >
           <GoalImageFrame
             src={member.goalImageUrl}
-            alt={`${member.name} — ${member.goalTitle}`}
+            alt={`${member.name}${member.goalTitle ? ` — ${member.goalTitle}` : ''}`}
             memberName={member.name}
             goalTitle={member.goalTitle}
             birthMonth={member.birthMonth}
@@ -57,10 +63,14 @@ export function MemberTimelineRow({
                 {member.name}
               </button>
             </h3>
-            <span aria-hidden="true" className="text-xs text-[#A9B2B1]">
-              ·
-            </span>
-            <span className="text-xs text-[#526066]">{member.role}</span>
+            {member.role.trim() && (
+              <>
+                <span aria-hidden="true" className="text-xs text-[#A9B2B1]">
+                  ·
+                </span>
+                <span className="text-xs text-[#526066]">{member.role}</span>
+              </>
+            )}
             {isNextUpcoming && (
               <>
                 <span aria-hidden="true" className="text-xs text-[#A9B2B1]">
@@ -72,7 +82,9 @@ export function MemberTimelineRow({
               </>
             )}
           </div>
-          <p className="mt-0.5 truncate text-sm text-[#004165]">{member.goalTitle}</p>
+          {secondaryText && (
+            <p className="mt-0.5 truncate text-sm text-[#004165] tabular-nums">{secondaryText}</p>
+          )}
         </div>
       </div>
 

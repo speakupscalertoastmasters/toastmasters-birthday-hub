@@ -92,13 +92,15 @@ export function GoalImageFrame({
       </div>
 
       <div className="relative z-10 my-auto py-4">
-        <p className="font-serif text-xl leading-snug font-medium text-[#F9F9F7] sm:text-2xl">
-          {goalTitle || '2027 Speaking Goal'}
+        <p className="font-serif text-2xl leading-snug font-medium text-[#F9F9F7] sm:text-[1.7rem]">
+          {goalTitle.trim() ? goalTitle : memberName}
         </p>
       </div>
 
       <div className="relative z-10 pt-2">
-        <span className="text-xs text-[#F9F9F7]/75">{memberName}</span>
+        <span className="text-xs text-[#F9F9F7]/75">
+          {goalTitle.trim() ? memberName : 'SpeakUp Scaler Toastmasters'}
+        </span>
       </div>
     </div>
   );

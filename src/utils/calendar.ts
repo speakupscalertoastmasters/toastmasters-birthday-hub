@@ -2,7 +2,7 @@ import type { ClubMember, MonthGroup, UpcomingBirthdayInfo } from '../types/memb
 
 export const YEAR_TARGET = 2027;
 export const CLUB_NAME = 'SpeakUp Scaler Toastmasters';
-export const STORAGE_KEY = 'speakup_scaler_tm_2027_members_v2';
+export const STORAGE_KEY = 'speakup_scaler_tm_2027_members_v3';
 
 export const MONTH_NAMES = [
   'January',
@@ -74,6 +74,18 @@ export function formatBirthday(month: number, day: number, includeYear = true): 
   const monthName = MONTH_NAMES[month - 1] ?? '';
   if (!monthName) return '';
   return includeYear ? `${monthName} ${day}, ${YEAR_TARGET}` : `${monthName} ${day}`;
+}
+
+export function formatFullDob(month: number, day: number, birthYear?: number): string {
+  const monthName = MONTH_NAMES[month - 1] ?? '';
+  if (!monthName) return '';
+  return birthYear ? `${monthName} ${day}, ${birthYear}` : `${monthName} ${day}`;
+}
+
+export function getTurningAge2027(birthYear?: number): number | null {
+  if (!birthYear || !Number.isInteger(birthYear)) return null;
+  const age = YEAR_TARGET - birthYear;
+  return age >= 0 && age <= 130 ? age : null;
 }
 
 export function formatShortDate(month: number, day: number): string {
@@ -192,11 +204,17 @@ export function groupMembersByMonth(members: ClubMember[]): MonthGroup[] {
 }
 
 export function buildMemberEventDescription(member: ClubMember): string {
-  const lines = [
-    `Celebrating ${member.name} (${member.role}) at ${CLUB_NAME}.`,
-    '',
-    `2027 Goal: ${member.goalTitle}`,
-  ];
+  const rolePart = member.role.trim() ? ` (${member.role.trim()})` : '';
+  const ageIn2027 = getTurningAge2027(member.birthYear);
+  const lines = [`Celebrating ${member.name}${rolePart} at ${CLUB_NAME}.`];
+
+  if (ageIn2027 !== null) {
+    lines.push(`Turning ${ageIn2027} in ${YEAR_TARGET}.`);
+  }
+
+  if (member.goalTitle.trim()) {
+    lines.push('', `2027 Goal: ${member.goalTitle.trim()}`);
+  }
   if (member.goalQuote.trim()) {
     lines.push(`"${member.goalQuote.trim()}"`);
   }
@@ -359,10 +377,14 @@ export function validateAndNormalizeMembers(
     const name = typeof obj.name === 'string' ? obj.name.trim() : '';
     const birthMonth = Number(obj.birthMonth);
     const birthDay = Number(obj.birthDay);
-    const role = typeof obj.role === 'string' && obj.role.trim() ? obj.role.trim() : 'Toastmaster';
+    const role = typeof obj.role === 'string' ? obj.role.trim() : '';
     const goalTitle = typeof obj.goalTitle === 'string' ? obj.goalTitle.trim() : '';
     const goalQuote = typeof obj.goalQuote === 'string' ? obj.goalQuote.trim() : '';
     const rawImage = typeof obj.goalImageUrl === 'string' ? obj.goalImageUrl.trim() : '';
+    const rawBirthYear =
+      obj.birthYear === undefined || obj.birthYear === null || obj.birthYear === ''
+        ? undefined
+        : Number(obj.birthYear);
 
     if (!name) {
       return { ok: false, error: `Entry ${i + 1} is missing a full name.` };
@@ -373,8 +395,14 @@ export function validateAndNormalizeMembers(
         error: `Entry ${i + 1} (${name}) has an invalid birth date (${birthMonth}/${birthDay}).`,
       };
     }
-    if (!goalTitle) {
-      return { ok: false, error: `Entry ${i + 1} (${name}) is missing a 2027 goal title.` };
+    if (
+      rawBirthYear !== undefined &&
+      (!Number.isInteger(rawBirthYear) || rawBirthYear < 1900 || rawBirthYear > YEAR_TARGET)
+    ) {
+      return {
+        ok: false,
+        error: `Entry ${i + 1} (${name}) has an invalid birth year (${String(obj.birthYear)}).`,
+      };
     }
 
     const baseId =
@@ -394,6 +422,7 @@ export function validateAndNormalizeMembers(
       name,
       birthMonth,
       birthDay,
+      birthYear: rawBirthYear,
       role,
       goalTitle,
       goalQuote,

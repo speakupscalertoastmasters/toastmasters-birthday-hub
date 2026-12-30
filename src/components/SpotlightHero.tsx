@@ -2,8 +2,10 @@ import { ArrowUpRight, Download, Plus } from 'lucide-react';
 import type { ClubMember, UpcomingBirthdayInfo } from '../types/member';
 import {
   formatBirthday,
+  formatFullDob,
   formatWeekday2027,
   getCountdownLabel,
+  getTurningAge2027,
   YEAR_TARGET,
 } from '../utils/calendar';
 import { CalendarMenu } from './CalendarMenu';
@@ -14,6 +16,7 @@ interface SpotlightHeroProps {
   totalMembers: number;
   activeMonthCount: number;
   onSelectMember: (member: ClubMember) => void;
+  onEditMember: (member: ClubMember) => void;
   onAddMember: () => void;
   onDownloadClubCalendar: () => void;
   onActionFeedback: (message: string) => void;
@@ -24,10 +27,13 @@ export function SpotlightHero({
   totalMembers,
   activeMonthCount,
   onSelectMember,
+  onEditMember,
   onAddMember,
   onDownloadClubCalendar,
   onActionFeedback,
 }: SpotlightHeroProps) {
+  const turningAge = upcoming ? getTurningAge2027(upcoming.member.birthYear) : null;
+
   return (
     <section id="spotlight" className="mx-auto max-w-6xl px-4 pt-8 pb-8 sm:px-6 sm:pt-12 sm:pb-10 lg:px-8">
       <div className="mb-8 flex flex-col gap-4 border-b border-[#A9B2B1]/35 pb-7 sm:flex-row sm:items-end sm:justify-between">
@@ -57,11 +63,11 @@ export function SpotlightHero({
             type="button"
             onClick={() => onSelectMember(upcoming.member)}
             className="relative block cursor-pointer overflow-hidden text-left lg:col-span-6"
-            aria-label={`Inspect ${upcoming.member.name}'s 2027 goal details`}
+            aria-label={`Inspect ${upcoming.member.name}'s profile`}
           >
             <GoalImageFrame
               src={upcoming.member.goalImageUrl}
-              alt={`${upcoming.member.name} — ${upcoming.member.goalTitle}`}
+              alt={`${upcoming.member.name}${upcoming.member.goalTitle ? ` — ${upcoming.member.goalTitle}` : ''}`}
               memberName={upcoming.member.name}
               goalTitle={upcoming.member.goalTitle}
               birthMonth={upcoming.member.birthMonth}
@@ -86,27 +92,63 @@ export function SpotlightHero({
                 {upcoming.member.name}
               </h2>
 
-              <p className="mt-2 text-sm text-[#526066] tabular-nums">
-                {formatBirthday(upcoming.member.birthMonth, upcoming.member.birthDay)}
-                <span aria-hidden="true" className="mx-2 text-[#A9B2B1]">
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#526066] tabular-nums">
+                <span>{formatBirthday(upcoming.member.birthMonth, upcoming.member.birthDay)}</span>
+                <span aria-hidden="true" className="text-[#A9B2B1]">
                   ·
                 </span>
-                {formatWeekday2027(upcoming.member.birthMonth, upcoming.member.birthDay)}
-                <span aria-hidden="true" className="mx-2 text-[#A9B2B1]">
-                  ·
-                </span>
-                {upcoming.member.role}
+                <span>{formatWeekday2027(upcoming.member.birthMonth, upcoming.member.birthDay)}</span>
+                {turningAge !== null && (
+                  <>
+                    <span aria-hidden="true" className="text-[#A9B2B1]">
+                      ·
+                    </span>
+                    <span>Turning {turningAge}</span>
+                  </>
+                )}
+                {upcoming.member.role.trim() && (
+                  <>
+                    <span aria-hidden="true" className="text-[#A9B2B1]">
+                      ·
+                    </span>
+                    <span>{upcoming.member.role}</span>
+                  </>
+                )}
               </p>
 
               <div className="mt-6 border-t border-[#A9B2B1]/30 pt-5">
-                <p className="text-xs font-medium text-[#526066]">2027 Speaking Goal</p>
-                <p className="mt-1.5 font-serif text-xl font-medium text-[#004165]">
-                  {upcoming.member.goalTitle}
-                </p>
-                {upcoming.member.goalQuote && (
-                  <blockquote className="mt-3 max-w-prose font-serif text-base leading-relaxed text-[#526066] italic">
-                    “{upcoming.member.goalQuote}”
-                  </blockquote>
+                {upcoming.member.goalTitle.trim() ? (
+                  <>
+                    <p className="text-xs font-medium text-[#526066]">2027 Speaking Goal</p>
+                    <p className="mt-1.5 font-serif text-xl font-medium text-[#004165]">
+                      {upcoming.member.goalTitle}
+                    </p>
+                    {upcoming.member.goalQuote.trim() && (
+                      <blockquote className="mt-3 max-w-prose font-serif text-base leading-relaxed text-[#526066] italic">
+                        “{upcoming.member.goalQuote}”
+                      </blockquote>
+                    )}
+                  </>
+                ) : (
+                  <div className="flex flex-wrap items-baseline justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-[#526066]">Date of Birth</p>
+                      <p className="mt-1 font-serif text-lg font-medium text-[#004165] tabular-nums">
+                        {formatFullDob(
+                          upcoming.member.birthMonth,
+                          upcoming.member.birthDay,
+                          upcoming.member.birthYear
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onEditMember(upcoming.member)}
+                      className="cursor-pointer text-xs font-semibold text-[#004165] underline decoration-[#A9B2B1] underline-offset-4 transition-colors hover:text-[#772432] hover:decoration-[#772432] whitespace-nowrap shrink-0"
+                    >
+                      Add goal &amp; image
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
